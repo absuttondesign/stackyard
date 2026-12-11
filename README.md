@@ -1,4 +1,4 @@
-# The Stackyard
+# Stackyard
 
 A free Chrome extension for reading Substack by recommendation instead of by algorithm.
 
