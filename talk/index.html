@@ -95,6 +95,16 @@
   .photo.linked{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:box-shadow .15s,translate .15s}
   .photo.linked:hover{translate:0 -6px;box-shadow:14px 18px 0 rgba(42,39,48,.22)}
   .photo .read{display:inline-block;margin-left:6px;color:#3f9b5a;white-space:nowrap}
+  .card.quest{border-color:#2f6b3a;background:linear-gradient(#f4f7ea,#eaf1dc);overflow:visible}
+  .card.quest .kicker{color:#2f6b3a}
+  .card.quest h2{color:#1f3d24}
+  .card.quest .muted{color:#4f6b52}
+  .card.quest .treeline{position:absolute;left:24px;right:24px;top:-74px;height:78px;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='78' viewBox='0 0 120 78'%3E%3Cpath d='M30 4 L46 30 H38 L52 52 H42 L56 76 H4 L18 52 H8 L22 30 H14 Z' fill='%232f6b3a'/%3E%3Cpath d='M88 18 L100 38 H94 L104 56 H96 L108 76 H68 L80 56 H72 L82 38 H76 Z' fill='%234f9a58'/%3E%3C/svg%3E") repeat-x bottom left/120px 78px}
+  .dot.quest{background:#e3eed6;border-color:#2f6b3a;color:#2f6b3a}
+  .trailsign{transform:rotate(-5deg)}
+  .trailsign span{display:inline-block;background:#8a6239;color:#fff8e6;font-family:"Courier Prime",monospace;font-weight:700;font-size:30px;padding:8px 18px;border-radius:6px;box-shadow:0 5px 0 #5e4024}
+  .trailsign::after{content:"";position:absolute;left:28px;top:100%;width:12px;height:70px;background:#6b4a2b;z-index:-1}
   .card.finish-card{background:linear-gradient(#fffaf0,#fff3d6);border-width:5px}
   .card.finish-card h2{font-size:84px;color:var(--rust)}
   .bunting{position:absolute;left:-6px;right:-6px;top:-34px;height:60px;display:flex;justify-content:space-around;pointer-events:none}
@@ -245,7 +255,7 @@ const STOPS = [
     <span class="step">New version + zip</span>
    </div>
    <p>About <b>70 versions</b> between the beta on October 1 and Chrome&rsquo;s approval on November 3.</p>
-   <span class="sticker">The agents build. I walk every version myself.</span>`},
+   <span class="sticker">The agents build. I walk every major version myself.</span>`},
  {x:1450,y:2200,kind:"hike",html:`
    <div class="kicker">Space 7 &middot; Go for a hike</div>
    <h2>Step away from the desk</h2>
@@ -411,8 +421,9 @@ STOPS.forEach((s,i)=>{
   dot.onclick=e=>{e.stopPropagation(); go(i);};
   world.appendChild(dot); dots.push(dot);
   const c=document.createElement('div');
-  c.className='card'+(s.w?' '+s.w:'')+(s.cls?' '+s.cls:'');
+  c.className='card'+(s.w?' '+s.w:'')+(s.cls?' '+s.cls:'')+(s.side?' quest':'');
   c.innerHTML=s.html;
+  if(s.side){ dot.classList.add('quest'); const tl=document.createElement('div'); tl.className='treeline'; c.appendChild(tl); }
   c.addEventListener('click',e=>{ if(!moved){e.stopPropagation(); go(i);} });
   world.appendChild(c); cards.push(c);
 });
@@ -479,6 +490,12 @@ function placeRow(items,cx,midY){
   });
   return {tw,th};
 }
+function pine(h,shade){ const w=h*.62, c=shade||'#2f6b3a';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 62 100"><rect x="27" y="80" width="8" height="18" fill="#6b4a2b"/><path d="M31 2 L52 34 H42 L58 58 H46 L62 84 H0 L16 58 H4 L20 34 H10 Z" fill="${c}" stroke="#1f3d24" stroke-width="3" stroke-linejoin="round"/></svg>`; }
+function trail(d){ return `
+    <path d="${d}" fill="none" stroke="rgba(42,39,48,.10)" stroke-width="54" stroke-linecap="round" transform="translate(6,9)"/>
+    <path d="${d}" fill="none" stroke="#b89468" stroke-width="44" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#7a5a36" stroke-width="9" stroke-dasharray="2 22" stroke-linecap="round" opacity=".8"/>`; }
 function road(d,w){ return `
     <path d="${d}" fill="none" stroke="rgba(42,39,48,.12)" stroke-width="${w+10}" stroke-linecap="round" transform="translate(8,12)"/>
     <path d="${d}" fill="none" stroke="#e3c891" stroke-width="${w}" stroke-linecap="round"/>
@@ -522,9 +539,10 @@ function layout(){
     dots[i].style.left=rx+'px'; dots[i].style.top=sy+'px';
     const c=cards[i]; c.style.left=(rx-c.offsetWidth/2)+'px'; c.style.top=(sy+120)+'px';
     BOX[i]={x0:rx-c.offsetWidth/2, x1:rx+c.offsetWidth/2, y0:sy-90, y1:sy+120+c.offsetHeight};
-    spurs+=road(`M${rx},${ry} C${rx+50},${ry+140} ${rx-50},${sy-160} ${rx},${sy}`,44);
-    const sign=document.createElement('div'); sign.className='deco'; sign.textContent='← side quest';
-    sign.style.cssText+=`left:${rx+80}px;top:${(ry+sy)/2}px;font-family:"Courier Prime",monospace;font-weight:700;font-size:34px;color:#2f7f7a;transform:translate(0,-50%) rotate(-4deg)`;
+    spurs+=trail(`M${rx},${ry} C${rx+50},${ry+140} ${rx-50},${sy-160} ${rx},${sy}`);
+    [[-260,160,150,'#2f6b3a'],[-170,250,110,'#3f8a4a'],[230,300,140,'#3f8a4a'],[310,200,100,'#2f6b3a'],[-330,330,90,'#4f9a58']].forEach(([dx,dy,h,col])=>{ const t=document.createElement('div'); t.className='deco'; t.innerHTML=pine(h,col); t.style.left=(rx+dx)+'px'; t.style.top=(ry+dy)+'px'; t.style.transform='translate(-50%,-100%)'; decoLayer.appendChild(t); });
+    const sign=document.createElement('div'); sign.className='deco trailsign'; sign.innerHTML='<span>&larr; side quest</span>';
+    sign.style.left=(rx+70)+'px'; sign.style.top=((ry+sy)/2-20)+'px';
     decoLayer.appendChild(sign);
   });
   // haystacks between main spaces
