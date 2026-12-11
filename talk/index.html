@@ -110,6 +110,10 @@
     background:#2a2730;color:#fff8e6;font-size:22px;font-weight:500;line-height:1.35;padding:14px 18px;border-radius:12px;
     opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
   .defword:hover::after,.defword:focus::after{opacity:1}
+  .castle-cta{margin-top:20px;padding:18px 20px;background:#fff;border-radius:16px;font-size:25px;line-height:1.4;color:#1f3d24}
+  .castle-cta .cta-row{margin-top:14px}
+  .cta.trailbtn{background:#2f6b3a;color:#fff;font-size:24px;padding:12px 22px}
+  .cta.trailbtn.light{background:#e3eed6;color:#1f3d24}
   .card.finish-card{background:linear-gradient(#fffaf0,#fff3d6);border-width:5px}
   .card.finish-card h2{font-size:84px;color:var(--rust)}
   .bunting{position:absolute;left:-6px;right:-6px;top:-34px;height:60px;display:flex;justify-content:space-around;pointer-events:none}
@@ -246,7 +250,14 @@ const STOPS = [
     <li>End each session: &ldquo;Write down what you learned.&rdquo;</li>
     <li>Start each session: &ldquo;Read the folder.&rdquo;</li>
    </ol>
-   <p class="muted">That folder grew into our Castle.</p>`},
+   <p class="muted">That folder grew into our Castle: a room for each project, a log of every session, and notes my agents read the moment they arrive.</p>
+   <div class="castle-cta">
+    <b>Want to build your own?</b> Castle Blocks walks you through it, one block at a time.
+    <div class="cta-row">
+     <a class="cta trailbtn" target="_blank" rel="noopener" href="https://thecarrierfile.substack.com/p/start-here-castle-blocks-course">&#127984; Start here &#8599;</a>
+     <a class="cta trailbtn light" target="_blank" rel="noopener" href="https://thecarrierfile.substack.com/p/castle-block-01">Block 01 is free &#8599;</a>
+    </div>
+   </div>`},
  {x:2450,y:2200,w:"wide",html:`
    <div class="kicker">Space 6 &middot; The build loop</div>
    <h2>Round and round</h2>
