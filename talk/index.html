@@ -77,6 +77,11 @@
   .photo img{display:block;width:100%;height:auto;border:2px solid #ddd;border-radius:4px}
   .photo .cap{font-family:"Courier Prime",monospace;font-weight:700;font-size:24px;margin:12px 4px 2px;color:var(--ink)}
   .photo .tape{position:absolute;top:-22px;left:50%;width:150px;height:42px;margin-left:-75px;background:rgba(217,164,65,.75);transform:rotate(-3deg)}
+  .chip[data-tip]{cursor:help;transition:background .15s,transform .15s}
+  .chip[data-tip]:hover,.chip[data-tip].on{background:var(--hay);transform:translateY(-2px)}
+  .explain{margin-top:18px;min-height:118px;background:#fff;border:3px dashed var(--ink);border-radius:16px;padding:16px 20px;font-size:25px;line-height:1.4}
+  .explain .hint{color:var(--soft);font-style:italic}
+  .explain b{color:var(--rust)}
   #token{position:absolute;font-size:88px;transform:translate(-50%,-115%);transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1);
     pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18));z-index:5}
 
@@ -150,11 +155,12 @@ const STOPS = [
    <div class="kicker">Space 4 &middot; The tech stack</div>
    <h2>Boring on purpose</h2>
    <div class="stack">
-    <span class="chip">Chrome extension (Manifest V3)</span><span class="chip">plain JavaScript</span>
-    <span class="chip">HTML + CSS</span><span class="chip">no framework</span><span class="chip">no build step</span>
-    <span class="chip">no server</span><span class="chip">Git, one commit per version</span>
-    <span class="chip">GitHub Pages site</span><span class="chip">Claude Code</span>
+    <span class="chip" tabindex="0" data-tip="A small add-on for Chrome. Its <b>manifest</b> file is its ID card and permission slip: its name, its version, and which websites it may touch. <b>V3</b> is Chrome&rsquo;s current rulebook for extensions.">Chrome extension (Manifest V3)</span><span class="chip" tabindex="0" data-tip="<b>JavaScript</b> is the language that makes a web page <i>do</i> things, like what happens when you click Refresh. <b>Plain</b> means written directly, with no extra toolkit on top.">plain JavaScript</span>
+    <span class="chip" tabindex="0" data-tip="<b>HTML</b> is the content and structure: the button goes here, the list goes there. <b>CSS</b> is the look: colors, fonts, spacing.">HTML + CSS</span><span class="chip" tabindex="0" data-tip="A <b>framework</b> (like React) is a big toolkit for building large apps. Stackyard is small, so we skipped it: less to learn, less to break.">no framework</span><span class="chip" tabindex="0" data-tip="Many projects run a program that translates and bundles their code before the browser can use it. We don&rsquo;t. The files in the folder are exactly what Chrome runs. Edit, reload, done.">no build step</span>
+    <span class="chip" tabindex="0" data-tip="A <b>server</b> is a computer in the cloud that an app talks to. Stackyard has none. Everything runs in your own browser, and your settings stay on your computer.">no server</span><span class="chip" tabindex="0" data-tip="<b>Git</b> keeps a history of every change. Each new version is saved as one snapshot (a <b>commit</b>), so we can see what changed and go back if something breaks.">Git, one commit per version</span>
+    <span class="chip" tabindex="0" data-tip="Free web hosting from GitHub. Stackyard&rsquo;s homepage and privacy policy live there, and so does this board.">GitHub Pages site</span><span class="chip" tabindex="0" data-tip="Where I build with my agent, Cal. It reads and writes the project&rsquo;s files, runs and tests them, and I steer.">Claude Code</span>
    </div>
+   <div class="explain"><span class="hint">Hover or click a pill to see what it means.</span></div>
    <ul style="margin-top:18px">
     <li>It reads Substack&rsquo;s public recommendation lists, right in your browser.</li>
     <li>Your settings stay on your computer (Chrome&rsquo;s local storage). Nothing comes to us.</li>
@@ -381,6 +387,19 @@ const photoEls=PHOTOS.map((ph,k)=>{
   world.appendChild(el); return el;
 });
 const SEQ=[]; STOPS.forEach((s,i)=>{ SEQ.push({i}); PHOTOS.forEach((ph,k)=>{ if(ph.after===i) SEQ.push({i,p:k}); }); });
+// tech stack explainers: hover to peek, click to pin
+document.querySelectorAll('.chip[data-tip]').forEach(ch=>{
+  const box=ch.closest('.card').querySelector('.explain'), hint=box.innerHTML;
+  const show=c=>{ box.innerHTML=`<strong>${c.textContent}:</strong> ${c.dataset.tip}`; };
+  const pinned=()=>ch.closest('.card').querySelector('.chip.on');
+  ch.addEventListener('mouseenter',()=>show(ch));
+  ch.addEventListener('mouseleave',()=>{ const p=pinned(); if(p) show(p); else box.innerHTML=hint; });
+  ch.addEventListener('pointerdown',e=>e.stopPropagation());
+  ch.addEventListener('click',e=>{ e.stopPropagation(); const was=ch.classList.contains('on');
+    ch.closest('.card').querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
+    if(!was){ ch.classList.add('on'); show(ch); } else box.innerHTML=hint; });
+  ch.addEventListener('focus',()=>show(ch));
+});
 const token=document.createElement('div'); token.id='token'; token.textContent='\u{1F525}'; world.appendChild(token);
 const decoLayer=document.createElement('div'); world.insertBefore(decoLayer, world.children[1]);
 
