@@ -105,6 +105,11 @@
   .trailsign{transform:rotate(-5deg)}
   .trailsign span{display:inline-block;background:#8a6239;color:#fff8e6;font-family:"Courier Prime",monospace;font-weight:700;font-size:30px;padding:8px 18px;border-radius:6px;box-shadow:0 5px 0 #5e4024}
   .trailsign::after{content:"";position:absolute;left:28px;top:100%;width:12px;height:70px;background:#6b4a2b;z-index:-1}
+  .defword{color:inherit;text-decoration:underline dotted #2f7f7a 3px;text-underline-offset:6px;cursor:help;position:relative}
+  .defword::after{content:attr(data-def);position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);width:420px;
+    background:#2a2730;color:#fff8e6;font-size:22px;font-weight:500;line-height:1.35;padding:14px 18px;border-radius:12px;
+    opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+  .defword:hover::after,.defword:focus::after{opacity:1}
   .card.finish-card{background:linear-gradient(#fffaf0,#fff3d6);border-width:5px}
   .card.finish-card h2{font-size:84px;color:var(--rust)}
   .bunting{position:absolute;left:-6px;right:-6px;top:-34px;height:60px;display:flex;justify-content:space-around;pointer-events:none}
@@ -172,7 +177,7 @@ const STOPS = [
    <ul>
     <li>Finding a good post felt like looking for a needle in a haystack.</li>
     <li>I drew a little haystack in Figma.</li>
-    <li>Then we learned a bunch of haystacks is called a <b>stackyard</b>.</li>
+    <li>Then we learned a bunch of haystacks is called a <a class="defword" target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/stackyard" data-def="stackyard (noun): a farmyard where stacks of hay are kept. Click to see it in the dictionary &#8599;"><b>stackyard</b></a>.</li>
    </ul>
    <span class="sticker">Pencils down. We have a name.</span>`},
  {side:true,label:"+",cls:"store",html:`
@@ -455,7 +460,7 @@ document.querySelectorAll('.chip[data-tip]').forEach(ch=>{
   const fi=STOPS.findIndex(s=>s.kind==='finish');
   const fc=cards[fi];
   cards[0].classList.add('start-card');
-  document.querySelectorAll('.cta').forEach(a=>{ a.addEventListener('pointerdown',e=>e.stopPropagation()); a.addEventListener('click',e=>e.stopPropagation()); });
+  document.querySelectorAll('.cta,.defword').forEach(a=>{ a.addEventListener('pointerdown',e=>e.stopPropagation()); a.addEventListener('click',e=>e.stopPropagation()); });
   fc.classList.add('finish-card');
   const b=document.createElement('div'); b.className='bunting'; b.innerHTML='<i></i>'.repeat(11); fc.prepend(b);
   const cv=document.createElement('canvas'); cv.id='confetti'; document.body.appendChild(cv); const cx=cv.getContext('2d');
