@@ -89,7 +89,8 @@
   .f1{right:-46px;top:-58px;transform:rotate(12deg)} .f2{left:-52px;bottom:40px;animation-delay:-.8s}
   .f3{right:70px;bottom:-50px;animation-delay:-1.6s;font-size:74px} .f4{left:44%;top:-62px;animation-delay:-2.4s;font-size:76px}
   @keyframes bob{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -14px;rotate:5deg}}
-  .walk{display:inline-block;margin:16px 0 0 18px;font-family:"Courier Prime",monospace;font-weight:700;font-size:24px;color:var(--teal);animation:nudge 1.6s ease-in-out infinite}
+  .walk{display:inline-block;margin:16px 0 0 18px;font-family:"Courier Prime",monospace;font-weight:700;font-size:26px;color:#fff;background:#3f9b5a;border:3px solid var(--ink);border-radius:999px;padding:10px 24px;box-shadow:4px 5px 0 var(--ink);cursor:pointer;animation:nudge 1.6s ease-in-out infinite}
+  .walk:hover{background:#348a4d}
   @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
   .card.finish-card{background:linear-gradient(#fffaf0,#fff3d6);border-width:5px}
   .card.finish-card h2{font-size:84px;color:var(--rust)}
@@ -111,6 +112,8 @@
   #hud.hidden{opacity:0;pointer-events:none}
   #hud button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:6px 11px;cursor:pointer}
   #hud button.arrow{width:56px;height:48px;font-size:20px;padding:0}
+  #hud #next{background:#3f9b5a;color:#fff}
+  #hud #next:hover{background:#348a4d}
   #hud .count{min-width:150px;text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 11px}
   #hud .hint{opacity:.7;margin-left:6px}
 </style>
@@ -142,7 +145,7 @@ const STOPS = [
     <a class="cta big" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/stackyard/kjplfmpjchnmfmebkfammkmfkejdloef">&#11015; Get Stackyard</a>
    </div>
    <span class="sticker">Spoiler: you can do this too.</span>
-   <span class="walk">Press &rarr; to walk the trail</span>`},
+   <button class="walk" type="button">Walk the trail &rarr;</button>`},
  {x:1650,y:820,html:`
    <div class="kicker">Space 1 &middot; The itch</div>
    <h2>My feed felt like slop</h2>
@@ -608,6 +611,7 @@ addEventListener('keydown',e=>{
   else if(k==='h'||k==='H'){ document.getElementById('hud').classList.toggle('hidden'); }
 });
 document.getElementById('next').onclick=e=>{e.stopPropagation();goSeq(sq+1)};
+document.querySelectorAll('.walk').forEach(b=>{ b.addEventListener('pointerdown',e=>e.stopPropagation()); b.onclick=e=>{e.stopPropagation();goSeq(sq+1)}; });
 document.getElementById('prev').onclick=e=>{e.stopPropagation();goSeq(sq-1)};
 document.getElementById('over').onclick=e=>{e.stopPropagation();overview()};
 document.getElementById('hud').addEventListener('pointerdown',e=>e.stopPropagation());
