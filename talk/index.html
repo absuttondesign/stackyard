@@ -82,6 +82,15 @@
   .explain{margin-top:18px;min-height:118px;background:#fff;border:3px dashed var(--ink);border-radius:16px;padding:16px 20px;font-size:25px;line-height:1.4}
   .explain .hint{color:var(--soft);font-style:italic}
   .explain b{color:var(--rust)}
+  .card.start-card{background:linear-gradient(135deg,#fffaf0 0%,#fff1cf 60%,#e4f2ef 100%);border-width:5px;overflow:visible}
+  .card.start-card h1 mark{background:linear-gradient(transparent 58%,#f2c94c 58%,#f2c94c 92%,transparent 92%);color:inherit;padding:0 6px}
+  .card.start-card .sticker{transform:rotate(-3deg);font-size:26px}
+  .float{position:absolute;font-size:92px;filter:drop-shadow(4px 5px 0 rgba(42,39,48,.18));animation:bob 3.2s ease-in-out infinite;pointer-events:none}
+  .f1{right:-46px;top:-58px;transform:rotate(12deg)} .f2{left:-52px;bottom:40px;animation-delay:-.8s}
+  .f3{right:70px;bottom:-50px;animation-delay:-1.6s;font-size:74px} .f4{left:44%;top:-62px;animation-delay:-2.4s;font-size:76px}
+  @keyframes bob{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -14px;rotate:5deg}}
+  .walk{display:inline-block;margin:16px 0 0 18px;font-family:"Courier Prime",monospace;font-weight:700;font-size:24px;color:var(--teal);animation:nudge 1.6s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
   .card.finish-card{background:linear-gradient(#fffaf0,#fff3d6);border-width:5px}
   .card.finish-card h2{font-size:84px;color:var(--rust)}
   .bunting{position:absolute;left:-6px;right:-6px;top:-34px;height:60px;display:flex;justify-content:space-around;pointer-events:none}
@@ -124,10 +133,16 @@
 // ---------- The trail ----------
 const STOPS = [
  {x:650,y:820,kind:"start",label:"GO",w:"xwide",html:`
+   <span class="float f1">&#128293;</span><span class="float f2">&#127806;</span><span class="float f3">&#129513;</span><span class="float f4">&#127881;</span>
    <div class="kicker">HART builders &middot; Dec 11, 2026</div>
-   <h1>From a joke in the comments to the Chrome Web Store</h1>
-   <p class="byline">How we built <b>Stackyard</b> &middot; Anna (AB) Sutton, AB Sutton Design</p>
-   <span class="sticker">Spoiler: you can do this too.</span>`},
+   <h1>From a joke in the comments to the <mark>Chrome Web Store</mark></h1>
+   <p class="byline">How we built <b>Stackyard</b> &middot; Anna (AB) Sutton &amp; Calcifer</p>
+   <div class="cta-row">
+    <a class="cta big teal" target="_blank" rel="noopener" href="https://thehartstudio.substack.com/subscribe">Subscribe to The HART Studio</a>
+    <a class="cta big" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/stackyard/kjplfmpjchnmfmebkfammkmfkejdloef">&#11015; Get Stackyard</a>
+   </div>
+   <span class="sticker">Spoiler: you can do this too.</span>
+   <span class="walk">Press &rarr; to walk the trail</span>`},
  {x:1650,y:820,html:`
    <div class="kicker">Space 1 &middot; The itch</div>
    <h2>My feed felt like slop</h2>
@@ -418,10 +433,12 @@ document.querySelectorAll('.chip[data-tip]').forEach(ch=>{
 });
 // finish: bunting, clickable buttons, confetti
 (function(){
-  const fi=STOPS.findIndex(s=>s.kind==='finish'), fc=cards[fi];
+  const fi=STOPS.findIndex(s=>s.kind==='finish');
+  const fc=cards[fi];
+  cards[0].classList.add('start-card');
+  document.querySelectorAll('.cta').forEach(a=>{ a.addEventListener('pointerdown',e=>e.stopPropagation()); a.addEventListener('click',e=>e.stopPropagation()); });
   fc.classList.add('finish-card');
   const b=document.createElement('div'); b.className='bunting'; b.innerHTML='<i></i>'.repeat(11); fc.prepend(b);
-  fc.querySelectorAll('.cta').forEach(a=>{ a.addEventListener('pointerdown',e=>e.stopPropagation()); a.addEventListener('click',e=>e.stopPropagation()); });
   const cv=document.createElement('canvas'); cv.id='confetti'; document.body.appendChild(cv); const cx=cv.getContext('2d');
   let bits=[], run=false;
   window.celebrate=function(){
