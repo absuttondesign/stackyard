@@ -82,6 +82,18 @@
   .explain{margin-top:18px;min-height:118px;background:#fff;border:3px dashed var(--ink);border-radius:16px;padding:16px 20px;font-size:25px;line-height:1.4}
   .explain .hint{color:var(--soft);font-style:italic}
   .explain b{color:var(--rust)}
+  .card.finish-card{background:linear-gradient(#fffaf0,#fff3d6);border-width:5px}
+  .card.finish-card h2{font-size:84px;color:var(--rust)}
+  .bunting{position:absolute;left:-6px;right:-6px;top:-34px;height:60px;display:flex;justify-content:space-around;pointer-events:none}
+  .bunting i{width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-top:46px solid var(--hay)}
+  .bunting i:nth-child(3n+2){border-top-color:#2f7f7a}.bunting i:nth-child(3n){border-top-color:var(--rust)}
+  .cta-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}
+  .cta{display:inline-block;text-decoration:none;font-weight:800;border:3px solid var(--ink);border-radius:999px;color:var(--ink);background:var(--hay);box-shadow:4px 5px 0 var(--ink);transition:transform .12s}
+  .cta:hover{transform:translate(-2px,-3px)}
+  .cta.big{font-size:30px;padding:16px 30px}
+  .cta.teal{background:#2f7f7a;color:#fff}
+  .cta.small{margin-top:18px;font-size:20px;padding:9px 18px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   #token{position:absolute;font-size:88px;transform:translate(-50%,-115%);transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1);
     pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18));z-index:5}
 
@@ -318,7 +330,11 @@ const STOPS = [
     <li>Get an AI partner, and a friend who will break it.</li>
     <li>The store form is just a form.</li>
    </ol>
-   <p class="muted" style="margin-top:14px">Stackyard: absuttondesign.github.io/stackyard</p>
+   <div class="cta-row">
+    <a class="cta big" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/stackyard/kjplfmpjchnmfmebkfammkmfkejdloef">&#11015; Download Stackyard</a>
+    <a class="cta big teal" target="_blank" rel="noopener" href="https://thehartstudio.substack.com/subscribe">Subscribe to The HART Studio</a>
+   </div>
+   <a class="cta small" target="_blank" rel="noopener" href="https://thecarrierfile.substack.com/subscribe">Subscribe to The Carrierfile for more builds by Anna &amp; Calcifer &#128293;</a>
    <span class="sticker">Thank you, HART! &#127881;</span>`}
 ];
 
@@ -400,6 +416,27 @@ document.querySelectorAll('.chip[data-tip]').forEach(ch=>{
     if(!was){ ch.classList.add('on'); show(ch); } else box.innerHTML=hint; });
   ch.addEventListener('focus',()=>show(ch));
 });
+// finish: bunting, clickable buttons, confetti
+(function(){
+  const fi=STOPS.findIndex(s=>s.kind==='finish'), fc=cards[fi];
+  fc.classList.add('finish-card');
+  const b=document.createElement('div'); b.className='bunting'; b.innerHTML='<i></i>'.repeat(11); fc.prepend(b);
+  fc.querySelectorAll('.cta').forEach(a=>{ a.addEventListener('pointerdown',e=>e.stopPropagation()); a.addEventListener('click',e=>e.stopPropagation()); });
+  const cv=document.createElement('canvas'); cv.id='confetti'; document.body.appendChild(cv); const cx=cv.getContext('2d');
+  let bits=[], run=false;
+  window.celebrate=function(){
+    cv.width=innerWidth; cv.height=innerHeight;
+    const cols=['#d9a441','#2f7f7a','#c4532d','#2a2730','#f2c4ce','#fff'];
+    for(let k=0;k<260;k++) bits.push({x:innerWidth*(.15+.7*Math.random()),y:-20-Math.random()*innerHeight*.5,vx:(Math.random()-.5)*6,vy:2+Math.random()*5,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,w:8+Math.random()*10,h:5+Math.random()*7,c:cols[k%cols.length]});
+    if(!run){ run=true; requestAnimationFrame(tick); }
+  };
+  function tick(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    bits.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.06; p.vx*=.995; p.r+=p.vr; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore(); });
+    bits=bits.filter(p=>p.y<cv.height+40);
+    if(bits.length) requestAnimationFrame(tick); else { run=false; cx.clearRect(0,0,cv.width,cv.height); }
+  }
+})();
 const token=document.createElement('div'); token.id='token'; token.textContent='\u{1F525}'; world.appendChild(token);
 const decoLayer=document.createElement('div'); world.insertBefore(decoLayer, world.children[1]);
 
@@ -441,6 +478,11 @@ function layout(){
     if(ICONS[i]){ const el=document.createElement('div'); el.className='deco'; el.textContent=ICONS[i]; el.style.fontSize='120px';
       el.style.left=(cx+ (row%2?-1:1)*CW*0.42)+'px'; el.style.top=(dy-40)+'px'; decoLayer.appendChild(el); }
   });
+  const mainD=catmull(ROUTE);
+  const probe=document.createElementNS('http://www.w3.org/2000/svg','path'); probe.setAttribute('d',mainD);
+  svg.innerHTML=''; svg.appendChild(probe);
+  const L=probe.getTotalLength(), PTS=[]; for(let t=0;t<=L;t+=12){ const q=probe.getPointAtLength(t); PTS.push([q.x,q.y]); }
+  const roadYAt=(x,nearY)=>{ let best=null,bd=1e12; PTS.forEach(([px,py])=>{ if(Math.abs(py-nearY)>600) return; const d=Math.abs(px-x); if(d<bd){bd=d;best=py;} }); return best??nearY; };
   // side quests: hang below the road on a spur, between their space and the next
   STOPS.forEach((s,i)=>{
     if(!s.side) return;
@@ -449,15 +491,15 @@ function layout(){
     const A=STOPS[a], B=STOPS[b];
     const sameRow = B && A.row===B.row;
     const rx = sameRow ? (A.x+B.x)/2 : A.x + (A.row%2? 1:-1)*CW*0.5;
-    const ry = sameRow ? (A.y+B.y)/2 : A.y;
+    const ry = roadYAt(rx, sameRow ? (A.y+B.y)/2 : A.y) + 30;
     const sy = ry+420;
     s.x=rx; s.y=sy;
     dots[i].style.left=rx+'px'; dots[i].style.top=sy+'px';
     const c=cards[i]; c.style.left=(rx-c.offsetWidth/2)+'px'; c.style.top=(sy+120)+'px';
     BOX[i]={x0:rx-c.offsetWidth/2, x1:rx+c.offsetWidth/2, y0:sy-90, y1:sy+120+c.offsetHeight};
-    spurs+=road(`M${rx},${ry} C${rx+60},${ry+140} ${rx-60},${sy-160} ${rx},${sy}`,44);
-    const sign=document.createElement('div'); sign.className='deco'; sign.textContent='side quest →';
-    sign.style.cssText+=`left:${rx+150}px;top:${ry+210}px;font-family:"Courier Prime",monospace;font-weight:700;font-size:34px;color:#2f7f7a;transform:translate(0,-50%) rotate(-4deg)`;
+    spurs+=road(`M${rx},${ry} C${rx+50},${ry+140} ${rx-50},${sy-160} ${rx},${sy}`,44);
+    const sign=document.createElement('div'); sign.className='deco'; sign.textContent='← side quest';
+    sign.style.cssText+=`left:${rx+80}px;top:${(ry+sy)/2}px;font-family:"Courier Prime",monospace;font-weight:700;font-size:34px;color:#2f7f7a;transform:translate(0,-50%) rotate(-4deg)`;
     decoLayer.appendChild(sign);
   });
   // haystacks between main spaces
@@ -467,7 +509,7 @@ function layout(){
     h.innerHTML=`<svg width="190" height="155" viewBox="0 0 160 130"><path d="M10 120 Q20 20 80 12 Q140 20 150 120 Z" fill="#d9a441" stroke="#2a2730" stroke-width="5"/><path d="M30 60 Q80 45 130 60 M22 90 Q80 75 140 90 M60 30 L70 118 M95 28 L100 118" stroke="#b9822a" stroke-width="4" fill="none"/></svg>`;
     decoLayer.appendChild(h);
   }
-  svg.innerHTML = spurs + road(catmull(ROUTE),100);
+  svg.innerHTML = spurs + road(mainD,100);
   if(typeof cur==='number' && STOPS[cur].x!==undefined){ token.style.left=STOPS[cur].x+'px'; token.style.top=STOPS[cur].y+'px'; }
 }
 layout();
@@ -503,6 +545,7 @@ function photoView(k){ const el=photoEls[k], ph=PHOTOS[k]; const w=el.offsetWidt
   return {cx:ph.x+el.offsetWidth/2, cy:ph.y+el.offsetHeight/2, s:Math.min(innerWidth*.9/w, innerHeight*.9/h, 2.4)}; }
 function seqView(q){ return q.p===undefined ? stopView(q.i) : photoView(q.p); }
 function setCur(i){
+  if(i===STOPS.length-1 && cur!==i && window.celebrate) setTimeout(celebrate,700);
   cur=i; token.style.left=STOPS[i].x+'px'; token.style.top=STOPS[i].y+'px';
   dots.forEach((d,k)=>d.classList.toggle('visited',k<i && !STOPS[k].kind && !STOPS[k].side));
   document.getElementById('count').textContent = i===0?'Start': (i===STOPS.length-1?'Finish': STOPS[i].side?'Side quest':`Space ${NUM[i]} of ${TOTAL}`);
