@@ -115,6 +115,10 @@
   .castle-cta .cta-row{margin-top:14px}
   .cta.trailbtn{background:#2f6b3a;color:#fff;font-size:24px;padding:12px 22px}
   .cta.trailbtn.light{background:#e3eed6;color:#1f3d24}
+  .prompt{white-space:pre-wrap;font-family:"Courier Prime",monospace;font-size:21px;line-height:1.45;background:#2a2730;color:#fff8e6;
+    border-radius:16px;padding:22px 26px;margin:16px 0 18px;max-height:none;user-select:text;cursor:text}
+  .copybtn{cursor:pointer;font-family:inherit}
+  .copybtn.done{background:#3f9b5a;color:#fff}
   .card.finish-card{background:linear-gradient(#fffaf0,#fff3d6);border-width:5px}
   .card.finish-card h2{font-size:84px;color:var(--rust)}
   .bunting{position:absolute;left:-6px;right:-6px;top:-34px;height:60px;display:flex;justify-content:space-around;pointer-events:none}
@@ -379,6 +383,30 @@ const STOPS = [
     <li>Let the next build run.</li>
     <li>Come back to something ready to test.</li>
    </ol>`},
+ {x:4500,y:2600,w:"xwide",html:`
+   <div class="kicker">Space 14 &middot; Your starter prompt</div>
+   <h2>Paste this into your AI</h2>
+   <p>Fill in the two lines in brackets, then paste the whole thing into Claude (or your AI of choice).</p>
+   <pre class="prompt" id="starter-prompt">I want to build a small Chrome extension. I&rsquo;m not a developer, so do the coding for me and explain each step in plain language.
+
+The idea: [one sentence: what annoys you, and what the extension should do about it]
+It works on: [the website, for example substack.com]
+
+Build specs:
+- Chrome extension, Manifest V3.
+- Plain HTML, CSS and JavaScript. No framework, no build step, no server.
+- Ask for the fewest permissions possible: only the website above, plus storage if settings need saving.
+- Keep settings in chrome.storage on my computer. Send no data anywhere.
+- A simple popup with an on/off switch.
+- Icons at 16, 32, 48 and 128 px (a placeholder is fine for now).
+
+How we&rsquo;ll work:
+1. Start with the smallest version that does one thing.
+2. Put all the files in one folder, then walk me through loading it: chrome://extensions, Developer mode, Load unpacked.
+3. After each change, bump the version number in manifest.json and tell me exactly what to test.
+4. When it works, help me write a privacy policy page and get ready for the Chrome Web Store listing.</pre>
+   <button class="cta big copybtn" type="button" data-copy="starter-prompt">&#128203; Copy the prompt</button>
+   <span class="sticker">The first answer is a draft. Keep going.</span>`},
  {x:4500,y:2600,kind:"finish",label:"YOU",w:"wide",html:`
    <div class="kicker">Finish &middot; Your turn</div>
    <h2>I can do that too.</h2>
@@ -408,7 +436,7 @@ const PHOTOS=[
  {after:16, src:"photos/store-listing-form.jpg", x:1740,y:3800,w:640,rot:1.5, cap:"The store listing form. The title and summary come from your manifest."},
  {after:19, src:"photos/in-chrome-store.jpg", x:4500,y:2960,w:480,rot:2, cap:"In the Chrome Web Store."},
  {after:19, src:"photos/store-dashboard.jpg", x:3740,y:3800,w:640,rot:-1.5, cap:"Published, public. 25 users."},
- {after:21, src:"photos/essay-stackyard-mixtape.jpg", x:0,y:0,w:520,rot:1.5, cap:"Nov 23: the whole story, on Code Like A Girl.", href:"https://codelikeagirl.substack.com/p/substack-chrome-extension-feed-recommendations"}
+ {after:22, src:"photos/essay-stackyard-mixtape.jpg", x:0,y:0,w:520,rot:1.5, cap:"Nov 23: the whole story, on Code Like A Girl.", href:"https://codelikeagirl.substack.com/p/substack-chrome-extension-feed-recommendations"}
 ];
 const world=document.getElementById('world'), vp=document.getElementById('viewport'), svg=document.getElementById('road');
 const COLS=4, CW=3000, CH=3000;
@@ -482,6 +510,12 @@ document.querySelectorAll('.chip[data-tip]').forEach(ch=>{
   const fi=STOPS.findIndex(s=>s.kind==='finish');
   const fc=cards[fi];
   cards[0].classList.add('start-card');
+  document.querySelectorAll('.prompt').forEach(el=>{ el.addEventListener('pointerdown',e=>e.stopPropagation()); el.addEventListener('click',e=>e.stopPropagation()); el.addEventListener('wheel',e=>e.stopPropagation(),{passive:true}); });
+  document.querySelectorAll('.copybtn').forEach(b=>{ b.addEventListener('click',async()=>{
+    const t=document.getElementById(b.dataset.copy).innerText;
+    try{ await navigator.clipboard.writeText(t); }catch(_){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    const old=b.innerHTML; b.classList.add('done'); b.innerHTML='&#10003; Copied! Now paste it into your AI'; setTimeout(()=>{ b.classList.remove('done'); b.innerHTML=old; },2600);
+  }); });
   document.querySelectorAll('.cta,.defword').forEach(a=>{ a.addEventListener('pointerdown',e=>e.stopPropagation()); a.addEventListener('click',e=>e.stopPropagation()); });
   fc.classList.add('finish-card');
   const b=document.createElement('div'); b.className='bunting'; b.innerHTML='<i></i>'.repeat(11); fc.prepend(b);
