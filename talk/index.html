@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we built Stackyard: from a joke in the comments to the Chrome Web Store</title>
+<meta name="description" content="A walk-through board of how Stackyard went from an idea to the Chrome Web Store, with side quests to try yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4ecdc; --paper2:#efe3cc; --ink:#2a2730; --soft:#5d5664;
+    --hay:#d9a441; --hay2:#b9822a; --teal:#2f7f7a; --rust:#c4553b; --plum:#6b4a7a; --sky:#4a78a8;
+    --card:#fffaf0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);
+    font-family:"Atkinson Hyperlegible",system-ui,sans-serif;}
+  #viewport{position:fixed;inset:0;overflow:hidden;cursor:grab;
+    background:
+      radial-gradient(circle at 20% 15%, #f9f2e4 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, #efe2c8 0, transparent 45%),
+      var(--paper);}
+  #viewport.dragging{cursor:grabbing}
+  #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  svg#road{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  .deco{position:absolute;transform:translate(-50%,-50%);pointer-events:none;user-select:none;line-height:1}
+  .zone{position:absolute;font-family:"Courier Prime",monospace;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:rgba(42,39,48,.18);font-size:120px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)}
+
+  .dot{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+    background:var(--card);border:8px solid var(--ink);display:flex;align-items:center;justify-content:center;
+    font-family:"Courier Prime",monospace;font-weight:700;font-size:52px;cursor:pointer;
+    box-shadow:0 8px 0 rgba(42,39,48,.25);}
+  .dot.start,.dot.finish{width:170px;height:170px;margin:-85px 0 0 -85px;font-size:34px;background:var(--hay);}
+  .dot.store{background:#e6f0ef;border-color:var(--teal)}
+  .dot.team{background:#f1e7f3;border-color:var(--plum)}
+  .dot.visited{background:#fff3d6}
+
+  .card{position:absolute;width:680px;background:var(--card);
+    border:5px solid var(--ink);border-radius:28px;padding:36px 42px 34px;
+    box-shadow:14px 16px 0 rgba(42,39,48,.16);cursor:pointer;}
+  .card.wide{width:900px}
+  .card.xwide{width:1000px}
+  .kicker{font-family:"Courier Prime",monospace;font-weight:700;font-size:22px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--rust);margin:0 0 10px}
+  .card.store .kicker{color:var(--teal)}
+  .card.team .kicker{color:var(--plum)}
+  h1,h2{font-family:"Courier Prime",monospace;font-weight:700;margin:0 0 18px;line-height:1.05}
+  h1{font-size:78px}
+  h2{font-size:50px}
+  p,li{font-size:27px;line-height:1.38;margin:0 0 12px}
+  ul,ol{margin:6px 0 0;padding-left:34px}
+  li{margin-bottom:10px}
+  .quote{font-size:31px;font-style:italic;border-left:8px solid var(--hay);padding:6px 0 6px 22px;margin:8px 0 18px}
+  .quote small{display:block;font-style:normal;font-size:20px;color:var(--soft);margin-top:6px}
+  .sticker{display:inline-block;margin-top:16px;background:var(--hay);color:var(--ink);font-weight:700;
+    font-size:25px;padding:12px 20px;border-radius:14px;transform:rotate(-1.5deg);border:3px solid var(--ink)}
+  .card.store .sticker{background:#bfe0dc}
+  .card.team .sticker{background:#e2cfe8}
+  .byline{font-size:28px;color:var(--soft)}
+  .stack{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+  .chip{font-size:23px;font-weight:700;border:3px solid var(--ink);border-radius:999px;padding:7px 16px;background:#fff}
+  .roles{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;align-items:baseline;margin-top:6px}
+  .roles b{font-size:27px;white-space:nowrap}
+  .roles span{font-size:25px;line-height:1.35}
+  .loop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 12px}
+  .loop .step{font-weight:700;font-size:24px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px}
+  .loop .arr{font-size:26px;color:var(--rust);font-weight:700}
+  .check li{list-style:none;position:relative}
+  .check li::before{content:"\2610";position:absolute;left:-34px;color:var(--teal);font-weight:700}
+  .muted{color:var(--soft)}
+  a{color:var(--teal)}
+
+  .photo{position:absolute;background:#fff;padding:18px 18px 12px;border:4px solid var(--ink);border-radius:10px;
+    box-shadow:14px 16px 0 rgba(42,39,48,.16);cursor:pointer}
+  .photo img{display:block;width:100%;height:auto;border:2px solid #ddd;border-radius:4px}
+  .photo .cap{font-family:"Courier Prime",monospace;font-weight:700;font-size:24px;margin:12px 4px 2px;color:var(--ink)}
+  .photo .tape{position:absolute;top:-22px;left:50%;width:150px;height:42px;margin-left:-75px;background:rgba(217,164,65,.75);transform:rotate(-3deg)}
+  #token{position:absolute;font-size:88px;transform:translate(-50%,-115%);transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1);
+    pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18));z-index:5}
+
+  #hud{position:fixed;left:18px;bottom:16px;display:flex;gap:8px;align-items:center;
+    font-family:"Courier Prime",monospace;font-size:15px;color:var(--ink);opacity:.82;transition:opacity .3s}
+  #hud.hidden{opacity:0;pointer-events:none}
+  #hud button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:6px 11px;cursor:pointer}
+  #hud button.arrow{width:56px;height:48px;font-size:20px;padding:0}
+  #hud .count{min-width:150px;text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 11px}
+  #hud .hint{opacity:.7;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="world">
+    <svg id="road"></svg>
+  </div>
+</div>
+<div id="hud">
+  <button id="prev" class="arrow" title="Back (left arrow)">&#9664;</button>
+  <button id="next" class="arrow" title="Next (right arrow or space)">&#9654;</button>
+  <span class="count" id="count">Start</span>
+  <button id="over" title="See the whole board (O)">Whole board</button>
+  <span class="hint">&larr; &rarr; move &middot; O board &middot; pinch zoom &middot; H hide</span>
+</div>
+
+<script>
+// ---------- The trail ----------
+const STOPS = [
+ {x:650,y:820,kind:"start",label:"GO",w:"xwide",html:`
+   <div class="kicker">HART builders &middot; Dec 11, 2026</div>
+   <h1>From a joke in the comments to the Chrome Web Store</h1>
+   <p class="byline">How we built <b>Stackyard</b> &middot; Anna (AB) Sutton, AB Sutton Design</p>
+   <span class="sticker">Spoiler: you can do this too.</span>`},
+ {x:1650,y:820,html:`
+   <div class="kicker">Space 1 &middot; The itch</div>
+   <h2>My feed felt like slop</h2>
+   <p>Then a party broke out in the comments of my Code Like A Girl essay.</p>
+   <div class="quote">&ldquo;I need a CLAG algorithm now running my Substack! Just imagine!&rdquo;<small>me, in the comments, joking with Neela and Code Like A Girl</small></div>
+   <p>I imagined it. Then I built it.</p>
+   <span class="sticker">Your annoyance is a product brief.</span>`},
+ {x:2650,y:820,html:`
+   <div class="kicker">Space 2 &middot; Name it</div>
+   <h2>Needle in a haystack</h2>
+   <ul>
+    <li>Finding a good post felt like looking for a needle in a haystack.</li>
+    <li>I drew a little haystack in Figma.</li>
+    <li>Then we learned a bunch of haystacks is called a <b>stackyard</b>.</li>
+   </ul>
+   <span class="sticker">Pencils down. We have a name.</span>`},
+ {side:true,label:"+",cls:"store",html:`
+   <div class="kicker">Side quest &middot; Draw it</div>
+   <h2>Make your icon</h2>
+   <ol>
+    <li>Draw it by hand or in Figma.</li>
+    <li>Export a 128 &times; 128 PNG.</li>
+    <li>Chrome shows it in the toolbar and the store.</li>
+   </ol>
+   <p class="muted">My haystack started as a doodle.</p>`},
+ {x:3650,y:820,html:`
+   <div class="kicker">Space 3 &middot; The small version</div>
+   <h2>What does it do?</h2>
+   <ul>
+    <li>Pick a writer you trust. Everyone they recommend goes in their <b>haystack</b>.</li>
+    <li>Your Substack Home shows only haystack writers, newest first.</li>
+    <li>One <b>Stackyard</b> page of every pick, with a Save button.</li>
+    <li>Focus mode hides the little red badges.</li>
+   </ul>
+   <span class="sticker">If you can say it in one breath, you can build it.</span>`},
+ {x:4400,y:1550,kind:"tech",w:"wide",html:`
+   <div class="kicker">Space 4 &middot; The tech stack</div>
+   <h2>Boring on purpose</h2>
+   <div class="stack">
+    <span class="chip">Chrome extension (Manifest V3)</span><span class="chip">plain JavaScript</span>
+    <span class="chip">HTML + CSS</span><span class="chip">no framework</span><span class="chip">no build step</span>
+    <span class="chip">no server</span><span class="chip">Git, one commit per version</span>
+    <span class="chip">GitHub Pages site</span><span class="chip">Claude Code</span>
+   </div>
+   <ul style="margin-top:18px">
+    <li>It reads Substack&rsquo;s public recommendation lists, right in your browser.</li>
+    <li>Your settings stay on your computer (Chrome&rsquo;s local storage). Nothing comes to us.</li>
+   </ul>
+   <span class="sticker">Fewer moving parts, fewer things to break.</span>`},
+ {side:true,label:"+",cls:"store",html:`
+   <div class="kicker">Side quest &middot; 2 minutes</div>
+   <h2>Run your extension today</h2>
+   <ol>
+    <li>Open <b>chrome://extensions</b></li>
+    <li>Turn on <b>Developer mode</b> (top right).</li>
+    <li>Click <b>Load unpacked</b>. Pick your folder.</li>
+    <li>Change something, then hit the reload arrow.</li>
+   </ol>
+   <p class="muted">No store, no account, no waiting.</p>`},
+ {x:3450,y:2200,kind:"team",w:"wide",cls:"team",html:`
+   <div class="kicker">Space 5 &middot; Who built it</div>
+   <h2>Me, Cal, and a little team</h2>
+   <div class="roles">
+    <b>&#127912; Anna</b><span>Product, design, tester. I decide what &ldquo;done&rdquo; feels like, and I&rsquo;m the one who ships.</span>
+    <b>&#128293; Cal</b><span>Calcifer, my agent in Claude Code on the laptop. Thinking partner. Turns ideas into build specs.</span>
+    <b>&#128296; Bu</b><span>The builder agent. Writes the code from the spec.</span>
+    <b>&#128269; Revi</b><span>The reviewer agent. Pass, fix, or fail.</span>
+    <b>&#128083; Wintour</b><span>Visual review from screenshots, against our design rules.</span>
+    <b>&#129364; Turnip</b><span>A second Mac that runs the build queue, so work keeps going when I&rsquo;m away.</span>
+    <b>&#127984; The Castle</b><span>One shared folder of plain files. Everyone&rsquo;s memory lives there.</span>
+   </div>`},
+ {side:true,label:"+",cls:"store",html:`
+   <div class="kicker">Side quest &middot; Give it a memory</div>
+   <h2>A folder your agent reads first</h2>
+   <ol>
+    <li>Make a folder of plain text files.</li>
+    <li>One about you. One about the project.</li>
+    <li>End each session: &ldquo;Write down what you learned.&rdquo;</li>
+    <li>Start each session: &ldquo;Read the folder.&rdquo;</li>
+   </ol>
+   <p class="muted">That folder grew into our Castle.</p>`},
+ {x:2450,y:2200,w:"wide",html:`
+   <div class="kicker">Space 6 &middot; The build loop</div>
+   <h2>Round and round</h2>
+   <div class="loop">
+    <span class="step">Idea</span><span class="arr">&rarr;</span>
+    <span class="step">Spec</span><span class="arr">&rarr;</span>
+    <span class="step">Bu builds</span><span class="arr">&rarr;</span>
+    <span class="step">Revi reviews</span><span class="arr">&rarr;</span>
+    <span class="step">Fix till it passes</span><span class="arr">&rarr;</span>
+    <span class="step">I try it in my Chrome</span><span class="arr">&rarr;</span>
+    <span class="step">New version + zip</span>
+   </div>
+   <p>About <b>70 versions</b> between the beta on October 1 and Chrome&rsquo;s approval on November 3.</p>
+   <span class="sticker">The agents build. I walk every version myself.</span>`},
+ {x:1450,y:2200,kind:"hike",html:`
+   <div class="kicker">Space 7 &middot; Go for a hike</div>
+   <h2>Step away from the desk</h2>
+   <ul>
+    <li>I go hiking. The builds keep going while I&rsquo;m out.</li>
+    <li>Cal keeps me company in a Slack DM. I hiked and approved a new version from the trail.</li>
+    <li>I come home to one welcome-back page, not a pile.</li>
+   </ul>
+   <span class="sticker">Leaving is part of the process.</span>`},
+ {side:true,label:"+",cls:"store",html:`
+   <div class="kicker">Side quest &middot; Try it yourself</div>
+   <h2>Your agent, in your pocket</h2>
+   <ol>
+    <li>Make a free Slack workspace at <b>slack.com</b>.</li>
+    <li>Connect Slack to Claude: Settings &rarr; Connectors.</li>
+    <li>Tell your agent: &ldquo;Message me in Slack when it&rsquo;s ready to test.&rdquo;</li>
+    <li>Go outside. Reply from your phone.</li>
+   </ol>
+   <p class="muted">Your computer stays on, lid open. The free plan keeps 90 days of messages.</p>`},
+ {x:600,y:2900,w:"wide",html:`
+   <div class="kicker">Space 8 &middot; Beta with friends</div>
+   <h2>It works&hellip; until someone else tries it</h2>
+   <p>Beta out <b>October 1</b>. Dinah Davis (Code Like A Girl) tested version after version and found the bugs and the confusing spots.</p>
+   <ul>
+    <li>Ask Substack too much too fast and it stops answering. Looks like a bug. It isn&rsquo;t.</li>
+    <li>Writers with their own web address need your OK in Chrome first.</li>
+    <li>People rename their lists. Mid-test.</li>
+    <li>One version hid your whole feed while it loaded. As an anti-phone person, I briefly called that a feature.</li>
+   </ul>`},
+ {side:true,label:"+",cls:"store",html:`
+   <div class="kicker">Side quest &middot; Find your Dinah</div>
+   <h2>Recruit one tester</h2>
+   <ol>
+    <li>Pick a friend who&rsquo;ll be blunt.</li>
+    <li>Send the folder and the 2-minute steps.</li>
+    <li>Ask: what confused you?</li>
+    <li>Fix that first.</li>
+   </ol>`},
+ {x:1150,y:3650,kind:"store",cls:"store",html:`
+   <div class="kicker">Space 9 &middot; Chrome Web Store, part 1</div>
+   <h2>Account + package</h2>
+   <ul class="check">
+    <li>Developer account: <b>$5, one time</b>, on a Google account. Verify the email.</li>
+    <li>Zip the extension folder.</li>
+    <li>The manifest carries the name, version, a description of 132 characters or less, and a 128px icon.</li>
+    <li>Every update: bump the version, new zip, submit again.</li>
+   </ul>`},
+ {x:2050,y:3650,kind:"store",cls:"store",html:`
+   <div class="kicker">Space 10 &middot; Chrome Web Store, part 2</div>
+   <h2>The store listing</h2>
+   <ul class="check">
+    <li>Description, category, language</li>
+    <li>Screenshots, 1280 &times; 800</li>
+    <li>Small promo tile, 440 &times; 280</li>
+    <li>Marquee image, 1400 &times; 560 (optional)</li>
+    <li>Homepage and support links</li>
+    <li>Visibility: we started <b>Unlisted</b> (only people with the link). Now it&rsquo;s public.</li>
+   </ul>`},
+ {x:3050,y:3650,kind:"store",cls:"store",w:"wide",html:`
+   <div class="kicker">Space 11 &middot; Chrome Web Store, part 3</div>
+   <h2>The privacy tab (the part that takes thinking)</h2>
+   <ul class="check">
+    <li><b>Single purpose:</b> one sentence on what it does</li>
+    <li><b>Every permission, justified:</b> storage, which sites, what runs on the page</li>
+    <li><b>Remote code:</b> no, all code ships in the package</li>
+    <li><b>Data:</b> we collect nothing, so we check nothing</li>
+    <li><b>Three certifications</b> (we don&rsquo;t sell your data, and so on)</li>
+    <li><b>Privacy policy:</b> a page you host. Ours lives on GitHub Pages.</li>
+   </ul>
+   <span class="sticker">Ask for as few permissions as you can. Each one is a paragraph you&rsquo;ll have to write.</span>`},
+ {side:true,label:"+",cls:"store",html:`
+   <div class="kicker">Side quest &middot; Free web page</div>
+   <h2>Host your privacy policy</h2>
+   <ol>
+    <li>Make a public GitHub repository (Pages is free for public ones).</li>
+    <li>Add privacy.html: what you collect (ideally nothing).</li>
+    <li>Settings &rarr; Pages &rarr; turn it on.</li>
+    <li>Paste the link into the store form.</li>
+   </ol>
+   <p class="muted">Ours lives at absuttondesign.github.io/stackyard</p>`},
+ {x:4050,y:3650,kind:"approved",html:`
+   <div class="kicker">Space 12 &middot; Approved!</div>
+   <h2>Live on November 3</h2>
+   <p>Stackyard went live in the Chrome Web Store.</p>
+   <p>Then Substack changed how it lists posts, and our Posts tab broke. We fixed it and resubmitted the same day.</p>
+   <p>Since then: Substack Lists as haystacks, and Mixtapes &#128252; on the workbench.</p>
+   <span class="sticker">Launch day is the start, not the finish.</span>`},
+ {side:true,label:"+",cls:"store",html:`
+   <div class="kicker">Side quest &middot; Celebrate</div>
+   <h2>Take a hike &#129406;</h2>
+   <ol>
+    <li>Leave the laptop open.</li>
+    <li>Phone in your pocket.</li>
+    <li>Let the next build run.</li>
+    <li>Come back to something ready to test.</li>
+   </ol>`},
+ {x:4500,y:2600,kind:"finish",label:"YOU",w:"wide",html:`
+   <div class="kicker">Finish &middot; Your turn</div>
+   <h2>I can do that too.</h2>
+   <ol>
+    <li>Find something that annoys you.</li>
+    <li>Give it a name.</li>
+    <li>Say the small version in one breath.</li>
+    <li>Get an AI partner, and a friend who will break it.</li>
+    <li>The store form is just a form.</li>
+   </ol>
+   <p class="muted" style="margin-top:14px">Stackyard: absuttondesign.github.io/stackyard</p>
+   <span class="sticker">Thank you, HART! &#127881;</span>`}
+];
+
+const PHOTOS=[
+ {after:1, src:"photos/essay-carrier-bag.jpg", x:0,y:0,w:560,rot:-1.5, cap:"Sep 20: my Code Like A Girl essay."},
+ {after:1, src:"photos/clag-comments-nesting-dolls.jpg", x:0,y:0,w:960,rot:1.2, cap:"Sep 21: the party in the comments. Nesting dolls painted by me."},
+ {after:10, src:"photos/slack-hike-build-queue.jpg", x:0,y:0,w:680,rot:-1.5, cap:"Nov 28: \u201CEnjoy the hike!\u201D The next Stackyard builds run, and Cal messages when one is ready to test."},
+ {after:10, src:"photos/slack-hike-trail-photo.jpg", x:0,y:0,w:680,rot:1.5, cap:"From the trail, in the same chat."},
+ {after:12, src:"photos/dinah-early-reviews.jpg", x:1150,y:2320,w:500,rot:-2, cap:"Oct 6: Dinah\u2019s first test. The animation\u2026 then a blank page."},
+ {after:12, src:"photos/dinah-lists-update.jpg", x:1760,y:2340,w:600,rot:2, cap:"Oct 31: Lists land. Dinah, fresh off a 5-hour hike."},
+ {after:14, src:"photos/store-add-new-item.jpg", x:830,y:3790,w:640,rot:-1.5, cap:"The developer dashboard: drop in your zip."},
+ {after:15, src:"photos/store-listing-form.jpg", x:1740,y:3800,w:640,rot:1.5, cap:"The store listing form. The title and summary come from your manifest."},
+ {after:18, src:"photos/in-chrome-store.jpg", x:4500,y:2960,w:480,rot:2, cap:"In the Chrome Web Store."},
+ {after:18, src:"photos/store-dashboard.jpg", x:3740,y:3800,w:640,rot:-1.5, cap:"Published, public. 25 users."},
+ {after:20, src:"photos/essay-stackyard-mixtape.jpg", x:0,y:0,w:520,rot:1.5, cap:"Nov 23: the whole story, on Code Like A Girl."}
+];
+const world=document.getElementById('world'), vp=document.getElementById('viewport'), svg=document.getElementById('road');
+const COLS=4, CW=3000, CH=3000;
+const MAINS=STOPS.map((s,i)=>i).filter(i=>!STOPS[i].side);
+const WW=COLS*CW, WH=Math.ceil(MAINS.length/COLS)*CH;
+world.style.width=WW+'px'; world.style.height=WH+'px'; svg.setAttribute('width',WW); svg.setAttribute('height',WH);
+
+function catmull(pts){
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6];
+    const c2=[p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+function hay(x,y,sz){
+  const el=document.createElement('div'); el.className='deco hay';
+  el.style.left=x+'px'; el.style.top=y+'px';
+  el.innerHTML=`<svg width="${160*sz}" height="${130*sz}" viewBox="0 0 160 130">
+    <path d="M10 120 Q20 20 80 12 Q140 20 150 120 Z" fill="#d9a441" stroke="#2a2730" stroke-width="5"/>
+    <path d="M30 60 Q80 45 130 60 M22 90 Q80 75 140 90 M60 30 L70 118 M95 28 L100 118" stroke="#b9822a" stroke-width="4" fill="none"/>
+  </svg>`;
+  world.appendChild(el);
+}
+const ICONS={1:"\u{1F4AC}",2:"\u{1F33E}",5:"\u{1F527}",7:"\u{1F3F0}",10:"\u{1F3D4}️",14:"\u{1F9E9}",18:"\u{1F4FC}"};
+
+// stops: dots + cards
+const NUM=[]; { let n=0; STOPS.forEach((s,i)=>{ NUM[i]= s.side? null : n++; }); }
+const TOTAL=STOPS.filter(s=>!s.side).length-2;
+const cards=[], dots=[];
+STOPS.forEach((s,i)=>{
+  const dot=document.createElement('div');
+  dot.className='dot'+(s.kind?' '+s.kind:'');
+  dot.textContent = s.label || NUM[i];
+  dot.onclick=e=>{e.stopPropagation(); go(i);};
+  world.appendChild(dot); dots.push(dot);
+  const c=document.createElement('div');
+  c.className='card'+(s.w?' '+s.w:'')+(s.cls?' '+s.cls:'');
+  c.innerHTML=s.html;
+  c.addEventListener('click',e=>{ if(!moved){e.stopPropagation(); go(i);} });
+  world.appendChild(c); cards.push(c);
+});
+const photoEls=PHOTOS.map((ph,k)=>{
+  const el=document.createElement('div'); el.className='photo';
+  el.style.width=ph.w+'px'; el.style.transform=`rotate(${ph.rot}deg)`;
+  el.innerHTML=`<span class="tape"></span><img src="${ph.src}" alt=""><div class="cap">${ph.cap}</div>`;
+  el.querySelector('img').addEventListener('load',()=>layout());
+  el.addEventListener('click',e=>{ if(!moved){ e.stopPropagation(); goSeq(SEQ.findIndex(q=>q.p===k)); } });
+  world.appendChild(el); return el;
+});
+const SEQ=[]; STOPS.forEach((s,i)=>{ SEQ.push({i}); PHOTOS.forEach((ph,k)=>{ if(ph.after===i) SEQ.push({i,p:k}); }); });
+const token=document.createElement('div'); token.id='token'; token.textContent='\u{1F525}'; world.appendChild(token);
+const decoLayer=document.createElement('div'); world.insertBefore(decoLayer, world.children[1]);
+
+// layout: each stop is a station in a snake of big cells; card + its photos side by side
+const BOX=[];
+function placeRow(items,cx,midY){
+  const gap=90;
+  const tw=items.reduce((a,el)=>a+el.offsetWidth,0)+gap*(items.length-1);
+  const th=Math.max(...items.map(el=>el.offsetHeight));
+  let x=cx-tw/2;
+  items.forEach(el=>{
+    el.style.left=x+'px'; el.style.top=(midY-el.offsetHeight/2)+'px';
+    const k=photoEls.indexOf(el); if(k>=0){ PHOTOS[k].x=x; PHOTOS[k].y=midY-el.offsetHeight/2; }
+    x+=el.offsetWidth+gap;
+  });
+  return {tw,th};
+}
+function road(d,w){ return `
+    <path d="${d}" fill="none" stroke="rgba(42,39,48,.12)" stroke-width="${w+10}" stroke-linecap="round" transform="translate(8,12)"/>
+    <path d="${d}" fill="none" stroke="#e3c891" stroke-width="${w}" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#2a2730" stroke-width="${Math.max(4,w/16)}" stroke-dasharray="${w/3.5} ${w/3.8}" stroke-linecap="round" opacity=".55"/>`; }
+function layout(){
+  const ROUTE=[]; let spurs='';
+  decoLayer.innerHTML='';
+  // main spaces: snake grid
+  MAINS.forEach((i,m)=>{
+    const s=STOPS[i];
+    const row=Math.floor(m/COLS), colRaw=m%COLS, col= row%2? COLS-1-colRaw : colRaw;
+    const cx=col*CW+CW/2, top=row*CH;
+    const items=[cards[i], ...PHOTOS.map((ph,k)=>ph.after===i?photoEls[k]:null).filter(Boolean)];
+    const midY=top+700;
+    const {tw,th}=placeRow(items,cx,midY);
+    const dy=midY+Math.max(th,560)/2+200;
+    s.x=cx; s.y=dy; s.row=row; s.colRaw=colRaw;
+    dots[i].style.left=cx+'px'; dots[i].style.top=dy+'px';
+    BOX[i]={x0:cx-tw/2, x1:cx+tw/2, y0:midY-th/2, y1:dy+90};
+    ROUTE.push([cx,dy]);
+    if(colRaw===COLS-1 && m<MAINS.length-1){ const ex= row%2? 120 : WW-120; ROUTE.push([ex, top+CH*0.9]); }
+    if(ICONS[i]){ const el=document.createElement('div'); el.className='deco'; el.textContent=ICONS[i]; el.style.fontSize='120px';
+      el.style.left=(cx+ (row%2?-1:1)*CW*0.42)+'px'; el.style.top=(dy-40)+'px'; decoLayer.appendChild(el); }
+  });
+  // side quests: hang below the road on a spur, between their space and the next
+  STOPS.forEach((s,i)=>{
+    if(!s.side) return;
+    let a=i-1; while(STOPS[a].side) a--;
+    let b=i+1; while(b<STOPS.length && STOPS[b].side) b++;
+    const A=STOPS[a], B=STOPS[b];
+    const sameRow = B && A.row===B.row;
+    const rx = sameRow ? (A.x+B.x)/2 : A.x + (A.row%2? 1:-1)*CW*0.5;
+    const ry = sameRow ? (A.y+B.y)/2 : A.y;
+    const sy = ry+420;
+    s.x=rx; s.y=sy;
+    dots[i].style.left=rx+'px'; dots[i].style.top=sy+'px';
+    const c=cards[i]; c.style.left=(rx-c.offsetWidth/2)+'px'; c.style.top=(sy+120)+'px';
+    BOX[i]={x0:rx-c.offsetWidth/2, x1:rx+c.offsetWidth/2, y0:sy-90, y1:sy+120+c.offsetHeight};
+    spurs+=road(`M${rx},${ry} C${rx+60},${ry+140} ${rx-60},${sy-160} ${rx},${sy}`,44);
+    const sign=document.createElement('div'); sign.className='deco'; sign.textContent='side quest →';
+    sign.style.cssText+=`left:${rx+150}px;top:${ry+210}px;font-family:"Courier Prime",monospace;font-weight:700;font-size:34px;color:#2f7f7a;transform:translate(0,-50%) rotate(-4deg)`;
+    decoLayer.appendChild(sign);
+  });
+  // haystacks between main spaces
+  for(let m=0;m<MAINS.length-1;m++){
+    const a=STOPS[MAINS[m]], b=STOPS[MAINS[m+1]]; if(a.row!==b.row) continue;
+    const h=document.createElement('div'); h.className='deco'; h.style.left=((a.x+b.x)/2 + 420)+'px'; h.style.top=(a.y-230)+'px';
+    h.innerHTML=`<svg width="190" height="155" viewBox="0 0 160 130"><path d="M10 120 Q20 20 80 12 Q140 20 150 120 Z" fill="#d9a441" stroke="#2a2730" stroke-width="5"/><path d="M30 60 Q80 45 130 60 M22 90 Q80 75 140 90 M60 30 L70 118 M95 28 L100 118" stroke="#b9822a" stroke-width="4" fill="none"/></svg>`;
+    decoLayer.appendChild(h);
+  }
+  svg.innerHTML = spurs + road(catmull(ROUTE),100);
+  if(typeof cur==='number' && STOPS[cur].x!==undefined){ token.style.left=STOPS[cur].x+'px'; token.style.top=STOPS[cur].y+'px'; }
+}
+layout();
+
+// ---------- Camera ----------
+var cam={x:0,y:0,s:.3}, anim=null, cur=0, boardMode=false, sq=0;
+function apply(){ world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`; }
+function center(){ return {cx:(innerWidth/2-cam.x)/cam.s, cy:(innerHeight/2-cam.y)/cam.s}; }
+function setCenter(cx,cy,s){ cam.s=s; cam.x=innerWidth/2-cx*s; cam.y=innerHeight/2-cy*s; apply(); }
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function boardS(){return Math.min(innerWidth/WW, innerHeight/WH)*.96;}
+function flyTo(cx,cy,s,ms=1100){
+  cancelAnimationFrame(anim);
+  const a=center(), s0=cam.s;
+  const dist=Math.hypot(cx-a.cx,cy-a.cy);
+  const dip=Math.min(.45, dist/9000);
+  if(reduce){ setCenter(cx,cy,s); return; }
+  const t0=performance.now();
+  const step=now=>{
+    let t=Math.min(1,(now-t0)/ms);
+    const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const sl=Math.exp(Math.log(s0)+(Math.log(s)-Math.log(s0))*e)*(1-dip*Math.sin(Math.PI*e));
+    setCenter(a.cx+(cx-a.cx)*e, a.cy+(cy-a.cy)*e, sl);
+    if(t<1) anim=requestAnimationFrame(step);
+  };
+  anim=requestAnimationFrame(step);
+}
+function stopView(i){
+  const b=BOX[i], pad=70, w=b.x1-b.x0+pad*2, h=b.y1-b.y0+pad*2;
+  return {cx:(b.x0+b.x1)/2, cy:(b.y0+b.y1)/2, s:Math.min(innerWidth*.94/w, innerHeight*.92/h, 1.8)};
+}
+function photoView(k){ const el=photoEls[k], ph=PHOTOS[k]; const w=el.offsetWidth+60, h=el.offsetHeight+60;
+  return {cx:ph.x+el.offsetWidth/2, cy:ph.y+el.offsetHeight/2, s:Math.min(innerWidth*.9/w, innerHeight*.9/h, 2.4)}; }
+function seqView(q){ return q.p===undefined ? stopView(q.i) : photoView(q.p); }
+function setCur(i){
+  cur=i; token.style.left=STOPS[i].x+'px'; token.style.top=STOPS[i].y+'px';
+  dots.forEach((d,k)=>d.classList.toggle('visited',k<i && !STOPS[k].kind && !STOPS[k].side));
+  document.getElementById('count').textContent = i===0?'Start': (i===STOPS.length-1?'Finish': STOPS[i].side?'Side quest':`Space ${NUM[i]} of ${TOTAL}`);
+}
+function goSeq(n){ boardMode=false; n=Math.max(0,Math.min(SEQ.length-1,n)); sq=n; const q=SEQ[n]; setCur(q.i);
+  if(q.p!==undefined) document.getElementById('count').textContent+=' · photo';
+  const v=seqView(q); flyTo(v.cx,v.cy,v.s); }
+function go(i){ goSeq(SEQ.findIndex(q=>q.i===i && q.p===undefined)); }
+function overview(){ boardMode=true; flyTo(WW/2,WH/2,boardS(),1300); }
+
+// ---------- Input: trackpad pan, pinch zoom, drag, keys ----------
+var idle=null, moved=false;
+function nearest(){
+  const {cx,cy}=center(); let best=0,bd=1e12;
+  SEQ.forEach((q,n)=>{ if(q.p!==undefined) return; const v=seqView(q); const dd=Math.hypot(v.cx-cx,v.cy-cy); if(dd<bd){bd=dd;best=n;}});
+  return best;
+}
+function settle(){ boardMode=false; clearTimeout(idle); idle=setTimeout(()=>{ if(cam.s>.25){ sq=nearest(); setCur(SEQ[sq].i); } },350); }
+vp.addEventListener('wheel',e=>{
+  e.preventDefault(); cancelAnimationFrame(anim);
+  if(e.ctrlKey){
+    const f=Math.exp(-e.deltaY*.012), ns=Math.max(.05,Math.min(3,cam.s*f));
+    const wx=(e.clientX-cam.x)/cam.s, wy=(e.clientY-cam.y)/cam.s;
+    cam.s=ns; cam.x=e.clientX-wx*ns; cam.y=e.clientY-wy*ns;
+  } else { cam.x-=e.deltaX; cam.y-=e.deltaY; }
+  apply(); settle();
+},{passive:false});
+let drag=null;
+vp.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y}; moved=false; });
+addEventListener('pointermove',e=>{ if(!drag) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(!moved && Math.hypot(dx,dy)>5){ moved=true; vp.classList.add('dragging'); cancelAnimationFrame(anim); }
+  if(moved){ cam.x=drag.cx+dx; cam.y=drag.cy+dy; apply(); }
+});
+addEventListener('pointerup',()=>{ if(moved) settle(); drag=null; vp.classList.remove('dragging'); setTimeout(()=>moved=false,0); });
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){ e.preventDefault(); goSeq(sq+1); }
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){ e.preventDefault(); goSeq(sq-1); }
+  else if(k==='o'||k==='O'||k==='Escape'){ overview(); }
+  else if(k==='Home'){ go(0); }
+  else if(k==='End'){ go(STOPS.length-1); }
+  else if(k==='h'||k==='H'){ document.getElementById('hud').classList.toggle('hidden'); }
+});
+document.getElementById('next').onclick=e=>{e.stopPropagation();goSeq(sq+1)};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();goSeq(sq-1)};
+document.getElementById('over').onclick=e=>{e.stopPropagation();overview()};
+document.getElementById('hud').addEventListener('pointerdown',e=>e.stopPropagation());
+function reframe(){ if(boardMode){ setCenter(WW/2,WH/2,boardS()); return; } const v=seqView(SEQ[sq]); setCenter(v.cx,v.cy,v.s); }
+addEventListener('resize',reframe);
+
+// start on the title space (or #3 / #p0 / #board in the address)
+function startView(){
+  layout();
+  const h=location.hash.slice(1);
+  if(h==='board'){ boardMode=true; setCur(0); setCenter(WW/2,WH/2,boardS()); return; }
+  if(h[0]==='p'){ sq=SEQ.findIndex(q=>q.p===parseInt(h.slice(1))); } else { const i=Math.max(0,Math.min(STOPS.length-1,parseInt(h)||0)); sq=SEQ.findIndex(q=>q.i===i&&q.p===undefined); }
+  setCur(SEQ[sq].i); reframe();
+}
+startView(); document.fonts.ready.then(startView); addEventListener('load',startView);
+</script>
+</body>
+</html>
