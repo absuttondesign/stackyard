@@ -25,10 +25,10 @@
   .site nav a { color:var(--ink); text-decoration:none; } .site nav a:hover { color:var(--brown); text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:3px; text-underline-offset:6px; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .site .logo img { filter:invert(1); } :root:not([data-theme="light"]) .site nav a:hover { color:var(--gold); } }
   @media (max-width: 720px) { .site { padding:18px 20px; } .site nav { gap:18px; font-size:16px; } }
-  main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 72px; }
-  .hero { display:grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
-  .brand { display:flex; align-items:center; gap:18px; }
-  .brand img { height:64px; width:auto; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 32px 72px; }
+  .hero { display:grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; }
+  .brand { display:flex; flex-direction:column; align-items:flex-start; gap:18px; }
+  .brand img { height:64px; width:auto; display:block; }
   h1 { margin:0; font:700 clamp(40px,7vw,68px)/1 "New York","Iowan Old Style",Georgia,serif; letter-spacing:-.5px; }
   .tag { font:italic 500 24px/1.35 Georgia,serif; color:var(--soft); margin:20px 0 0; }
   .lede { font:20px/1.5 Georgia,serif; margin:18px 0 0; }
@@ -59,7 +59,7 @@
   .note { margin-top:14px; font-size:16px; color:var(--muted); }
   footer { margin-top:72px; padding-top:20px; border-top:1px solid var(--line); font-size:15px; color:var(--muted); }
   footer a, .small a { color:inherit; }
-  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } main { padding-top: 36px; } }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } main { padding: 32px 20px 72px; } }
 </style>
 <style>
   /* Tools dropdown (Anna 12/13): same on the tools page, Just Links and Stackyard. */
