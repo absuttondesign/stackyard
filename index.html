@@ -76,17 +76,16 @@
   nav .tools-menu .tools-list a[aria-current] { font-weight:700; }
   nav .tools-menu .tools-list a.all { margin-top:6px; border-top:1px solid var(--line); border-radius:0 0 7px 7px; color:var(--muted, var(--ink)); font-size:15px; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Slim tools bar, same as the tools viewer (Anna 12/13). */
+  .absd-bar { height:52px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0 24px; border-bottom:1px solid #dcdcdc; background:#fff; color:#111; font:400 16px/1.4 Manrope,-apple-system,BlinkMacSystemFont,system-ui,sans-serif; position:relative; z-index:10; --ink:#111; --muted:#555; --line:#dcdcdc; --card:#fff; --paper:#fff; }
+  .absd-bar .absd-logo img { height:28px; width:auto; display:block; filter:none; }
+  .absd-bar nav { display:flex; align-items:center; gap:24px; }
+</style>
 </head>
 <body>
-<div class="haybar" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i><span></span><i></i></div>
-<header class="site">
-  <a class="logo" href="https://absutton.com"><img src="https://absuttondesign.github.io/assets/absd-logo.png" alt="AB Sutton Design"></a>
-  <nav>
-    <a href="https://thecarrierfile.substack.com">The Carrierfile</a>
-    <a href="https://absutton.com">AB Sutton Design</a>
-    <div class="tools-menu cur"><button class="tools-btn" type="button" aria-expanded="false" aria-haspopup="true">Tools</button><div class="tools-list"><div><a href="https://absuttondesign.github.io/view/?tool=carrierfile">Carrierfile</a><a href="https://absuttondesign.github.io/view/?tool=gym">The AI Gym</a><a href="https://absuttondesign.github.io/stackyard/" aria-current="page">Stackyard</a><a href="https://absuttondesign.github.io/just-links/">Just Links</a><a href="https://absuttondesign.github.io/view/?tool=book-review">Book Review Tool</a><a class="all" href="https://absuttondesign.github.io/">All tools &rarr;</a></div></div></div>
-  </nav>
-</header>
+<div class="absd-bar"><a class="absd-logo" href="https://absuttondesign.github.io/"><img src="https://absuttondesign.github.io/assets/absd-logo.png" alt="AB Sutton Design"></a><nav><div class="tools-menu cur"><button class="tools-btn" type="button" aria-expanded="false" aria-haspopup="true">Tools</button><div class="tools-list"><div><a href="https://absuttondesign.github.io/view/?tool=carrierfile">Carrierfile</a><a href="https://absuttondesign.github.io/view/?tool=gym">The AI Gym</a><a href="https://absuttondesign.github.io/stackyard/" aria-current="page">Stackyard</a><a href="https://absuttondesign.github.io/just-links/">Just Links</a><a href="https://absuttondesign.github.io/view/?tool=book-review">Book Review Tool</a><a class="all" href="https://absuttondesign.github.io/">All tools &rarr;</a></div></div></div></nav></div>
 <main>
   <section class="hero">
     <div>
