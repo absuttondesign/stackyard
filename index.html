@@ -83,9 +83,23 @@
   .absd-bar .absd-logo img { height:28px; width:auto; display:block; filter:none; }
   .absd-bar nav { display:flex; align-items:center; gap:24px; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Navigation matched to absutton.com (Anna 12/13): Services, Portfolio, Tools, Writing, Contact + icons, Poppins. */
+  .absd-nav { display:flex; align-items:center; gap:30px; font-family:Poppins,Manrope,system-ui,sans-serif; font-weight:400; }
+  .absd-nav > a { color:var(--ink,#111); text-decoration:none; }
+  .absd-nav > a:hover { text-decoration:underline; text-underline-offset:6px; }
+  .absd-nav > a.ico { display:inline-flex; align-items:center; }
+  .absd-nav > a.ico:hover { opacity:.7; text-decoration:none; }
+  .absd-nav .tools-btn { font-family:inherit; }
+  .absd-bar .absd-nav { gap:22px; font-size:15px; }
+  .absd-bar .absd-nav svg { transform:scale(.85); }
+  @media (max-width: 980px) { .absd-nav > a.ico { display:none; } }
+  @media (max-width: 680px) { .absd-nav > a:not(.ico) { display:none; } }
+</style>
 </head>
 <body>
-<div class="absd-bar"><a class="absd-logo" href="https://absuttondesign.github.io/"><img src="https://absuttondesign.github.io/assets/absd-logo.png" alt="AB Sutton Design"></a><nav><div class="tools-menu cur"><button class="tools-btn" type="button" aria-expanded="false" aria-haspopup="true">Tools</button><div class="tools-list"><div><a href="https://absuttondesign.github.io/view/?tool=carrierfile">Carrierfile</a><a href="https://absuttondesign.github.io/view/?tool=gym">The AI Gym</a><a href="https://absuttondesign.github.io/stackyard/" aria-current="page">Stackyard</a><a href="https://absuttondesign.github.io/just-links/">Just Links</a><a href="https://absuttondesign.github.io/view/?tool=book-review">Book Review Tool</a><a class="all" href="https://absuttondesign.github.io/">All tools &rarr;</a></div></div></div></nav></div>
+<div class="absd-bar"><a class="absd-logo" href="https://absuttondesign.github.io/"><img src="https://absuttondesign.github.io/assets/absd-logo.png" alt="AB Sutton Design"></a><nav class="absd-nav"><a href="https://absutton.com/">Services</a><a href="https://absutton.com/portfolio">Portfolio</a><div class="tools-menu cur"><button class="tools-btn" type="button" aria-expanded="false" aria-haspopup="true">Tools</button><div class="tools-list"><div><a href="https://absuttondesign.github.io/view/?tool=carrierfile">Carrierfile</a><a href="https://absuttondesign.github.io/view/?tool=gym">The AI Gym</a><a href="https://absuttondesign.github.io/stackyard/" aria-current="page">Stackyard</a><a href="https://absuttondesign.github.io/just-links/">Just Links</a><a href="https://absuttondesign.github.io/view/?tool=book-review">Book Review Tool</a><a class="all" href="https://absuttondesign.github.io/">All tools &rarr;</a></div></div></div><a href="https://thecarrierfile.substack.com/">Writing</a><a href="mailto:absuttondesign@gmail.com">Contact</a><a class="ico" href="https://www.imdb.com/name/nm7385451/" aria-label="IMDb"><svg viewBox="0 0 34 20" width="30" height="18" aria-hidden="true"><rect x="1" y="1" width="32" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="17" y="14" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9.5" fill="currentColor">IMDb</text></svg></a><a class="ico" href="https://www.linkedin.com/in/ab-sutton/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11.75H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v6.11h-4v-5.42c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.86v5.51h-4z"/></svg></a><a class="ico" href="https://www.instagram.com/ab.sutton" aria-label="Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor"/></svg></a></nav></div>
 <main>
   <section class="hero">
     <div>
