@@ -17,7 +17,15 @@
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 56px 20px 72px; }
+  .haybar { display:grid; grid-template-columns: 3fr 10px 1.2fr 10px 1.6fr 10px .8fr; height:16px; background:var(--brown); }
+  .haybar i:nth-child(1){background:var(--gold)} .haybar i:nth-child(3){background:var(--on)} .haybar i:nth-child(5){background:#C98B2B} .haybar i:nth-child(7){background:#F3DFA8}
+  .site { max-width:1200px; margin:0 auto; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .site .logo img { height:50px; width:auto; display:block; }
+  .site nav { display:flex; gap:32px; flex-wrap:wrap; }
+  .site nav a { color:var(--ink); text-decoration:none; } .site nav a:hover { color:var(--brown); text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:3px; text-underline-offset:6px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .site .logo img { filter:invert(1); } :root:not([data-theme="light"]) .site nav a:hover { color:var(--gold); } }
+  @media (max-width: 720px) { .site { padding:18px 20px; } .site nav { gap:18px; font-size:16px; } }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 72px; }
   .hero { display:grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
   .brand { display:flex; align-items:center; gap:18px; }
   .brand img { height:64px; width:auto; }
@@ -55,6 +63,15 @@
 </style>
 </head>
 <body>
+<div class="haybar" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i><span></span><i></i></div>
+<header class="site">
+  <a class="logo" href="https://absutton.com"><img src="https://absuttondesign.github.io/assets/absd-logo.png" alt="AB Sutton Design"></a>
+  <nav>
+    <a href="https://thecarrierfile.substack.com">The Carrierfile</a>
+    <a href="https://absutton.com">AB Sutton Design</a>
+    <a href="https://absuttondesign.github.io/">Tools</a>
+  </nav>
+</header>
 <main>
   <section class="hero">
     <div>
